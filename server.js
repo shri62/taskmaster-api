@@ -12,7 +12,7 @@ app.use(express.json());
 // All API routes live under /api
 app.use('/api', apiRoutes);
 
-// Unknown routes
+//routes
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
 });
