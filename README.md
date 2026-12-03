@@ -1,66 +1,82 @@
 # TaskMaster API
 
-REST API for TaskMaster, a productivity suite. It handles user accounts, projects, and tasks.
-Built with Node.js, Express, MongoDB/Mongoose, JWT, and bcrypt.
+TaskMaster is a backend for a to-do app.
+Users can sign up, log in, create projects, and add tasks to their projects.
+Each user can only see and change their own projects and tasks.
 
-## Setup
-1. `npm install`
-2. Create a `.env` file:
-   ```
+## Tools Used
+- Node.js and Express (server and routes)
+- MongoDB and Mongoose (database)
+- bcrypt (hides passwords)
+- JSON Web Token (JWT) (keeps users logged in)
+
+## How to Run
+1. Install packages:
+  
+   npm install
+ 
+2. Make a `.env` file in the main folder:
+   
    PORT=3001
-   MONGO_URI=mongodb://127.0.0.1:27017/taskmaster
-   JWT_SECRET=your_long_random_secret
+   MONGO_URI=your_mongodb_connection_string
+   JWT_SECRET=any_long_random_text
+  
+3. Start the server:
+   `
+   npm run dev
    ```
-3. `npm run dev` (or `npm start`)
 
-## Project Structure
-```
-config/      database connection
-middleware/  JWT authentication middleware
-models/      Mongoose schemas (User, Project, Task)
-routes/api/  userRoutes, projectRoutes, taskRoutes
-utils/       token signing and ownership helper
-server.js    entry point
-```
+## Folders
+| Folder / File | What it does |
+|---|---|
+| `config/` | Connects to MongoDB |
+| `models/` | Shapes of the data: User, Project, Task |
+| `middleware/` | Checks the login token |
+| `routes/api/` | All the API routes |
+| `utils/` | Helper code for tokens and ownership checks |
+| `server.js` | Starts the app |
 
-## Data Models
-- **User**: username, email (unique), password (hashed with bcrypt in a pre-save hook)
-- **Project**: name, description, user (ref User, the owner)
-- **Task**: title, description, status (`To Do` | `In Progress` | `Done`), project (ref Project)
+## Data
+- **User**: username, email (must be unique), password (saved as a hash)
+- **Project**: name, description, user (the owner)
+- **Task**: title, description, status (`To Do`, `In Progress`, `Done`), project (the project it belongs to)
 
-Relationships: User 1 → N Project 1 → N Task
+One user has many projects. One project has many tasks.
 
-## Endpoints
+## Routes
 
-### Users (public)
-| Method | Route | Description |
+### Users (no login needed)
+| Method | Route | What it does |
 |---|---|---|
-| POST | /api/users/register | Create an account |
-| POST | /api/users/login | Log in and receive a JWT |
+| POST | /api/users/register | Sign up |
+| POST | /api/users/login | Log in and get a token |
 
-### Projects (JWT required, owner only)
-| Method | Route | Description |
+### Projects (login needed)
+| Method | Route | What it does |
 |---|---|---|
-| POST | /api/projects | Create a project |
-| GET | /api/projects | List my projects |
-| GET | /api/projects/:id | Get one project |
-| PUT | /api/projects/:id | Update a project |
+| POST | /api/projects | Make a new project |
+| GET | /api/projects | See all my projects |
+| GET | /api/projects/:id | See one project |
+| PUT | /api/projects/:id | Change a project |
 | DELETE | /api/projects/:id | Delete a project and its tasks |
 
-### Tasks (JWT required, parent project owner only)
-| Method | Route | Description |
+### Tasks (login needed)
+| Method | Route | What it does |
 |---|---|---|
-| POST | /api/projects/:projectId/tasks | Create a task in a project |
-| GET | /api/projects/:projectId/tasks | List a project's tasks |
-| PUT | /api/tasks/:taskId | Update a task |
+| POST | /api/projects/:projectId/tasks | Add a task to a project |
+| GET | /api/projects/:projectId/tasks | See all tasks in a project |
+| PUT | /api/tasks/:taskId | Change a task |
 | DELETE | /api/tasks/:taskId | Delete a task |
 
-## Authentication
-Send the token on protected routes: `Authorization: Bearer <token>`
+## How to Send the Token
+After logging in, add this header to every project and task request:
 
-## Status Codes
-- 400: invalid input or id
-- 401: missing or invalid token, or bad login
-- 403: authenticated, but you don't own the resource
-- 404: resource not found
-- 409: email already registered
+Authorization: Bearer <your token>
+
+
+## Security Rules
+- No token → **401 Unauthorized**
+- Trying to use someone else's project or task → **403 Forbidden**
+- Item does not exist → **404 Not Found**
+- Bad input or broken JSON → **400 Bad Request**
+- Email already used → **409 Conflict**
