@@ -12,9 +12,17 @@ app.use(express.json());
 // All API routes live under /api
 app.use('/api', apiRoutes);
 
-//routes
+// Unknown routes
 app.use((req, res) => {
   res.status(404).json({ message: 'Route not found' });
+});
+
+// Malformed JSON bodies return a clean 400 instead of an HTML error page
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON in request body' });
+  }
+  next(err);
 });
 
 // Connect to the database, then start the server
