@@ -26,7 +26,7 @@ const userSchema = new Schema(
   { timestamps: true }
 );
 
-// Hash the password before saving (only if it was set or changed)
+// Hash the password before saving (only if it was set or changed) check again /checked
 userSchema.pre('save', async function () {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 10);
